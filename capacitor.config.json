@@ -1,0 +1,27 @@
+{
+  "appId": "com.ayat.tadabbur",
+  "appName": "آيات",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#FFFFFF"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_launcher",
+      "iconColor": "#059669"
+    },
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "backgroundColor": "#065F46",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "LIGHT",
+      "backgroundColor": "#FFFFFF"
+    }
+  }
+}

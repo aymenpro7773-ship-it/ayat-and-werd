@@ -1,0 +1,287 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root,
+  [data-theme="pure_white"] {
+    --canvas: #f8fafc;
+    --canvas-mesh: radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.08), transparent 42%), radial-gradient(circle at 88% 12%, rgba(245, 158, 11, 0.08), transparent 38%);
+    --surface: #ffffff;
+    --surface-alt: #f1f5f9;
+    --surface-glass: rgba(255, 255, 255, 0.86);
+    --ink: #0f172a;
+    --muted: #475569;
+    --brand: #059669;
+    --brand-hover: #047857;
+    --accent: #d97706;
+    --hero-from: #065f46;
+    --hero-via: #047857;
+    --hero-to: #064e3b;
+    --border-tone: #e2e8f0;
+  }
+
+  [data-theme="emerald"] {
+    --canvas: #e9f5ee;
+    --canvas-mesh: radial-gradient(circle at 15% 15%, rgba(5, 150, 105, 0.16), transparent 45%), radial-gradient(circle at 85% 20%, rgba(217, 119, 6, 0.12), transparent 42%);
+    --surface: #fbfffd;
+    --surface-alt: #dff1e6;
+    --surface-glass: rgba(251, 255, 253, 0.88);
+    --ink: #0a291e;
+    --muted: #396254;
+    --brand: #065f46;
+    --brand-hover: #044734;
+    --accent: #b45309;
+    --hero-from: #064e3b;
+    --hero-via: #0f766e;
+    --hero-to: #022c22;
+    --border-tone: #b9dec8;
+  }
+
+  [data-theme="madinah"] {
+    --canvas: #f7eed9;
+    --canvas-mesh: radial-gradient(circle at 20% 10%, rgba(180, 83, 9, 0.14), transparent 45%), radial-gradient(circle at 85% 25%, rgba(158, 27, 50, 0.08), transparent 42%);
+    --surface: #fffdf6;
+    --surface-alt: #f2e4c4;
+    --surface-glass: rgba(255, 253, 246, 0.88);
+    --ink: #241908;
+    --muted: #6e5735;
+    --brand: #92400e;
+    --brand-hover: #78350f;
+    --accent: #b45309;
+    --hero-from: #78350f;
+    --hero-via: #92400e;
+    --hero-to: #451a03;
+    --border-tone: #e2cfa1;
+  }
+
+  [data-theme="royal_blue"] {
+    --canvas: #e8f1fc;
+    --canvas-mesh: radial-gradient(circle at 15% 12%, rgba(37, 99, 235, 0.16), transparent 45%), radial-gradient(circle at 85% 15%, rgba(14, 165, 233, 0.14), transparent 45%);
+    --surface: #ffffff;
+    --surface-alt: #dbeafe;
+    --surface-glass: rgba(255, 255, 255, 0.88);
+    --ink: #0f1f3d;
+    --muted: #466089;
+    --brand: #1d4ed8;
+    --brand-hover: #1e40af;
+    --accent: #0284c7;
+    --hero-from: #1e3a8a;
+    --hero-via: #1d4ed8;
+    --hero-to: #0f172a;
+    --border-tone: #bfdbfe;
+  }
+
+  [data-theme="rose_damascus"] {
+    --canvas: #fbecef;
+    --canvas-mesh: radial-gradient(circle at 15% 12%, rgba(190, 18, 60, 0.14), transparent 44%), radial-gradient(circle at 85% 18%, rgba(217, 119, 6, 0.12), transparent 42%);
+    --surface: #fffbfc;
+    --surface-alt: #fae0e5;
+    --surface-glass: rgba(255, 251, 252, 0.88);
+    --ink: #2c0e16;
+    --muted: #7a4654;
+    --brand: #9f1239;
+    --brand-hover: #881337;
+    --accent: #b45309;
+    --hero-from: #881337;
+    --hero-via: #9f1239;
+    --hero-to: #4c0519;
+    --border-tone: #f3c6cf;
+  }
+
+  .dark,
+  [data-theme="night_emerald"] {
+    --canvas: #06130f;
+    --canvas-mesh: radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.18), transparent 48%), radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.12), transparent 44%);
+    --surface: #0d211b;
+    --surface-alt: #122d25;
+    --surface-glass: rgba(13, 33, 27, 0.86);
+    --ink: #f1ede2;
+    --muted: #9ec0b4;
+    --brand: #10b981;
+    --brand-hover: #059669;
+    --accent: #f59e0b;
+    --hero-from: #064e3b;
+    --hero-via: #065f46;
+    --hero-to: #022c22;
+    --border-tone: #1c4438;
+  }
+
+  [data-theme="obsidian_gold"] {
+    --canvas: #09090d;
+    --canvas-mesh: radial-gradient(circle at 18% 12%, rgba(217, 119, 6, 0.18), transparent 46%), radial-gradient(circle at 85% 18%, rgba(251, 191, 36, 0.12), transparent 42%);
+    --surface: #141318;
+    --surface-alt: #1d1a21;
+    --surface-glass: rgba(20, 19, 24, 0.88);
+    --ink: #f7f1e3;
+    --muted: #afa796;
+    --brand: #d97706;
+    --brand-hover: #b45309;
+    --accent: #fbbf24;
+    --hero-from: #451a03;
+    --hero-via: #78350f;
+    --hero-to: #18181b;
+    --border-tone: #362d1e;
+  }
+
+  body {
+    font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+    background-color: var(--canvas);
+    background-image: var(--canvas-mesh);
+    background-attachment: fixed;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 260ms ease, color 220ms ease;
+  }
+
+  code, pre, textarea.font-mono, .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+}
+
+.font-quran,
+.font-amiri {
+  font-family: "Amiri", "Traditional Arabic", Georgia, serif;
+  font-feature-settings: "liga" 1, "calt" 1;
+}
+
+.font-scheherazade {
+  font-family: "Scheherazade New", "Amiri", "Traditional Arabic", serif;
+  font-feature-settings: "liga" 1, "calt" 1;
+}
+
+.font-modern {
+  font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile 3D Buttons (أزرار ثلاثية الأبعاد) */
+.btn-3d-brand {
+  background: linear-gradient(180deg, var(--brand) 0%, var(--brand-hover) 100%);
+  color: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  border-bottom-width: 4px;
+  box-shadow: 0 8px 18px -5px rgba(5, 150, 105, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 120ms ease, filter 120ms ease;
+}
+.btn-3d-brand:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -6px rgba(5, 150, 105, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+.btn-3d-brand:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+  box-shadow: 0 2px 5px -1px rgba(0, 0, 0, 0.18);
+}
+
+.btn-3d-accent {
+  background: linear-gradient(180deg, #fcd34d 0%, #d97706 100%);
+  color: #1f1402;
+  border: 1px solid #92400e;
+  border-bottom-width: 4px;
+  box-shadow: 0 8px 18px -5px rgba(217, 119, 6, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 120ms ease, filter 120ms ease;
+}
+.btn-3d-accent:hover:not(:disabled) {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+.btn-3d-accent:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.btn-3d-crimson {
+  background: linear-gradient(180deg, #e11d48 0%, #9f1239 100%);
+  color: #ffffff;
+  border: 1px solid #881337;
+  border-bottom-width: 4px;
+  box-shadow: 0 8px 18px -5px rgba(190, 18, 60, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 120ms ease, filter 120ms ease;
+}
+.btn-3d-crimson:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+.btn-3d-crimson:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.btn-3d-surface {
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-alt) 100%);
+  color: var(--ink);
+  border: 1px solid var(--border-tone);
+  border-bottom-width: 3px;
+  box-shadow: 0 4px 12px -3px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 120ms ease, border-color 120ms ease;
+}
+.btn-3d-surface:hover:not(:disabled) {
+  border-color: var(--brand);
+  transform: translateY(-1px);
+}
+.btn-3d-surface:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 1px;
+}
+
+/* 3D Glossy Icon Medallions (أيقونات ثلاثية الأبعاد) */
+.icon-3d-emerald {
+  background: linear-gradient(145deg, #34d399 0%, #059669 55%, #065f46 100%);
+  color: #ffffff;
+  border-bottom: 3px solid #064e3b;
+  box-shadow: 0 10px 20px -5px rgba(5, 150, 105, 0.44), inset 0 1.5px 0 rgba(255, 255, 255, 0.55);
+}
+.icon-3d-gold {
+  background: linear-gradient(145deg, #fde68a 0%, #f59e0b 52%, #b45309 100%);
+  color: #3f2202;
+  border-bottom: 3px solid #78350f;
+  box-shadow: 0 10px 20px -5px rgba(245, 158, 11, 0.44), inset 0 1.5px 0 rgba(255, 255, 255, 0.65);
+}
+.icon-3d-crimson {
+  background: linear-gradient(145deg, #fb7185 0%, #e11d48 52%, #9f1239 100%);
+  color: #ffffff;
+  border-bottom: 3px solid #881337;
+  box-shadow: 0 10px 20px -5px rgba(225, 29, 72, 0.44), inset 0 1.5px 0 rgba(255, 255, 255, 0.5);
+}
+.icon-3d-sapphire {
+  background: linear-gradient(145deg, #60a5fa 0%, #2563eb 52%, #1e40af 100%);
+  color: #ffffff;
+  border-bottom: 3px solid #1e3a8a;
+  box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.44), inset 0 1.5px 0 rgba(255, 255, 255, 0.5);
+}
+
+.card-3d-elevated {
+  background: var(--surface);
+  border: 1px solid var(--border-tone);
+  border-bottom-width: 3px;
+  box-shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.08);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease, border-color 180ms ease;
+}
+.card-3d-elevated:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 36px -12px rgba(15, 23, 42, 0.14);
+}
+
+/* Modern Touch-Underline Effect on Ayahs (لمسة خط يظهر عند وضع الأصبع) */
+.ayah-touch-line {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 100% 94%;
+  background-size: 0% 2.5px;
+  transition: background-size 220ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms ease;
+}
+.ayah-touch-line.is-touched,
+.ayah-touch-line:hover {
+  background-size: 100% 2.5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

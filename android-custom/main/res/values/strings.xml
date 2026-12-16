@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">آيات</string>
+    <string name="title_activity_main">آيات — تدبّر في لحظة</string>
+    <string name="package_name">com.ayat.tadabbur</string>
+    <string name="custom_url_scheme">com.ayat.tadabbur</string>
+</resources>
