@@ -15,17 +15,43 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Auto-Extract ZIP If Uploaded Directly From Phone
+      - name: Auto-Extract ZIP & Commit Unpacked Files Into GitHub Repo
         run: |
           if [ ! -f package.json ]; then
             ZIP_FILE=$(ls -1 *.zip 2>/dev/null | head -n 1)
             if [ -n "$ZIP_FILE" ]; then
               echo "Detected uploaded ZIP archive: $ZIP_FILE — extracting cleanly..."
+              rm -rf /tmp/ayat_unzip
               mkdir -p /tmp/ayat_unzip
               unzip -o "$ZIP_FILE" -d /tmp/ayat_unzip
-              cp -rf /tmp/ayat_unzip/* .
-              cp -rf /tmp/ayat_unzip/.[!.]* . 2>/dev/null || true
+
+              SRC_ROOT="/tmp/ayat_unzip"
+              if [ ! -f "$SRC_ROOT/package.json" ]; then
+                NESTED_PKG=$(find /tmp/ayat_unzip -maxdepth 2 -name package.json | head -n 1)
+                if [ -n "$NESTED_PKG" ]; then
+                  SRC_ROOT=$(dirname "$NESTED_PKG")
+                fi
+              fi
+
+              mkdir -p /tmp/ayat_wf_backup
+              cp -rf .github/workflows/* /tmp/ayat_wf_backup/ 2>/dev/null || true
+              cp -rf "$SRC_ROOT"/* .
+              cp -rf "$SRC_ROOT"/.[!.]* . 2>/dev/null || true
+              rm -f "$ZIP_FILE"
+
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git checkout -- .github 2>/dev/null || true
+              git add --all -- ':!.github'
+              if ! git diff --cached --quiet; then
+                git commit -m "Auto-extract Ayat project files from ZIP [skip ci]"
+                git push origin HEAD || echo "Push skipped (branch protection or token scope) — continuing APK build."
+              fi
+              mkdir -p .github/workflows
+              cp -rf /tmp/ayat_wf_backup/* .github/workflows/ 2>/dev/null || true
               ls -la
             else
               echo "ERROR: Neither package.json nor a project .zip archive was found in repository root."
@@ -44,7 +70,7 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK 34 (Without Deprecated tools Package)
+      - name: Setup Android SDK 34
         run: |
           SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           echo "ANDROID_HOME=$SDK_DIR" >> $GITHUB_ENV
@@ -53,11 +79,10 @@ jobs:
           if [ -z "$SDKMGR" ]; then
             SDKMGR=$(which sdkmanager || true)
           fi
-          echo "Using sdkmanager: $SDKMGR"
           yes | "$SDKMGR" --licenses > /dev/null 2>&1 || true
           "$SDKMGR" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
-      - name: Install Dependencies & Build Web + Offline Libraries
+      - name: Install Dependencies & Build
         run: |
           npm install --legacy-peer-deps
           npm run lint
@@ -66,6 +91,13 @@ jobs:
       - name: Prepare Native Capacitor ARM64 Android Project
         run: |
           node scripts/build-android-arm64.mjs
+          node -e '
+            const fs = require("fs");
+            const p = "android/app/build.gradle";
+            let g = fs.readFileSync(p, "utf8");
+            g = g.replace(/\s*splits\s*\{[\s\S]*?abi\s*\{[\s\S]*?\}\s*\}/g, "");
+            fs.writeFileSync(p, g, "utf8");
+          '
 
       - name: Build ARM64 APK via Gradle
         working-directory: android
@@ -80,9 +112,7 @@ jobs:
           if [ -z "$APK_PATH" ]; then
             APK_PATH=$(find android/app/build/outputs/apk -name "*.apk" | head -n 1)
           fi
-          echo "Found APK: $APK_PATH"
           cp "$APK_PATH" release-apk/ayat-app-arm64-v8a.apk
-          ls -lh release-apk/ayat-app-arm64-v8a.apk
 
       - name: Upload ARM64 APK Artifact
         uses: actions/upload-artifact@v4
@@ -91,11 +121,11 @@ jobs:
           path: release-apk/ayat-app-arm64-v8a.apk
           retention-days: 90
 
-      - name: Publish GitHub Release (Optional when contents:write enabled)
+      - name: Publish GitHub Release
         continue-on-error: true
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v2.0.${{ github.run_number }}
           name: "Ayat App v2.0.${{ github.run_number }} (ARM64 APK)"
-          body: "بناء تلقائي متوافق مع معمارية arm64-v8a لتطبيق آيات — المصحف الشريف بـ ٨ تصاميم والتسميع الصوتي والأحاديث الصحيحة."
+          body: "بناء تلقائي متوافق مع معمارية arm64-v8a لتطبيق آيات."
           files: release-apk/ayat-app-arm64-v8a.apk
