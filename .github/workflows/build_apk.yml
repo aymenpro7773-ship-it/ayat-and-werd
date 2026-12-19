@@ -1,3 +1,4 @@
+
 name: Build Ayat Native Android APK
 
 on:
@@ -13,11 +14,35 @@ permissions:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Extract compressed project files if present
+        shell: bash
+        run: |
+          set -e
+          echo "Checking for compressed project files..."
+
+          for file in *.zip; do
+            if [ -f "$file" ]; then
+              echo "Extracting $file"
+              unzip -o "$file" -d extracted-project
+            fi
+          done
+
+          if [ -d extracted-project ]; then
+            ROOT=$(find extracted-project -name settings.gradle -o -name settings.gradle.kts | head -n 1)
+            if [ -n "$ROOT" ]; then
+              PROJECT_DIR=$(dirname "$ROOT")
+              cp -a "$PROJECT_DIR"/. .
+            fi
+          fi
+
+          echo "Project extraction completed."
+          ls -la
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -29,9 +54,11 @@ jobs:
         uses: android-actions/setup-android@v3
 
       - name: Install Android API 35 & Build Tools
+        shell: bash
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          set -e
+          yes | sdkmanager --licenses || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
@@ -39,20 +66,48 @@ jobs:
           gradle-version: '8.7'
           cache-read-only: false
 
-      - name: Build Debug & Release APKs
+      - name: Verify Android project
+        shell: bash
         run: |
+          set -e
+          if [ ! -f settings.gradle ] && [ ! -f settings.gradle.kts ]; then
+            echo "ERROR: Android Gradle project not found."
+            echo "Check whether the source ZIP contains the Android project."
+            exit 1
+          fi
+
+          if [ ! -d app ]; then
+            echo "ERROR: app directory not found."
+            exit 1
+          fi
+
+          echo "Android project verified."
+
+      - name: Build Debug & Release APKs
+        shell: bash
+        run: |
+          set -e
           gradle assembleDebug assembleRelease --no-daemon --stacktrace
 
       - name: Collect APK artifacts
+        shell: bash
         run: |
+          set -e
           mkdir -p release-apks
+
           cp app/build/outputs/apk/debug/app-debug.apk release-apks/ayat-native-debug.apk
           cp app/build/outputs/apk/release/app-release.apk release-apks/ayat-native-release.apk
+
           ls -lh release-apks/
+
+      - name: Compress APK files
+        run: |
+          cd release-apks
+          zip -j ayat-native-apks.zip *.apk
 
       - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: ayat-native-apk
-          path: release-apks/*.apk
+          path: release-apks/
           retention-days: 30
