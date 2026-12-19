@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">آيات</string>
+    <string name="app_full_name">آيات — تدبّر في لحظة</string>
+    <string name="notif_channel_name">تنبيهات الآيات والورد</string>
+    <string name="notif_channel_desc">إشعارات يومية للتدبّر في آيات القرآن الكريم وتذكير الورد اليومي</string>
+</resources>
