@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build-apk:
@@ -20,94 +20,44 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract compressed project files if present
-        shell: bash
-        run: |
-          set -e
-          echo "Checking for compressed project files..."
-
-          for file in *.zip; do
-            if [ -f "$file" ]; then
-              echo "Extracting $file"
-              unzip -o "$file" -d extracted-project
-            fi
-          done
-
-          if [ -d extracted-project ]; then
-            ROOT=$(find extracted-project -name settings.gradle -o -name settings.gradle.kts | head -n 1)
-            if [ -n "$ROOT" ]; then
-              PROJECT_DIR=$(dirname "$ROOT")
-              cp -a "$PROJECT_DIR"/. .
-            fi
-          fi
-
-          echo "Project extraction completed."
-          ls -la
-
-      - name: Set up JDK 17
+      - name: Set up JDK
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android API 35 & Build Tools
-        shell: bash
-        run: |
-          set -e
-          yes | sdkmanager --licenses || true
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-
-      - name: Set up Gradle 8.7
-        uses: gradle/actions/setup-gradle@v4
+        uses: android-actions/setup-android@v4
         with:
-          gradle-version: '8.7'
-          cache-read-only: false
+          packages: platform-tools
 
-      - name: Verify Android project
-        shell: bash
+      - name: Install Android SDK packages
         run: |
-          set -e
-          if [ ! -f settings.gradle ] && [ ! -f settings.gradle.kts ]; then
-            echo "ERROR: Android Gradle project not found."
-            echo "Check whether the source ZIP contains the Android project."
-            exit 1
-          fi
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-          if [ ! -d app ]; then
-            echo "ERROR: app directory not found."
-            exit 1
-          fi
-
-          echo "Android project verified."
-
-      - name: Build Debug & Release APKs
-        shell: bash
+      - name: Verify project
         run: |
-          set -e
-          gradle assembleDebug assembleRelease --no-daemon --stacktrace
+          test -f settings.gradle.kts
+          test -f app/build.gradle.kts
+          test -f gradle/wrapper/gradle-wrapper.properties
+          echo "Android project verified"
 
-      - name: Collect APK artifacts
-        shell: bash
+      - name: Grant Gradle Wrapper permission
+        run: chmod +x gradlew
+
+      - name: Build Debug and Release APKs
         run: |
-          set -e
+          ./gradlew assembleDebug assembleRelease --no-daemon --stacktrace
+
+      - name: Collect APKs
+        run: |
           mkdir -p release-apks
-
           cp app/build/outputs/apk/debug/app-debug.apk release-apks/ayat-native-debug.apk
           cp app/build/outputs/apk/release/app-release.apk release-apks/ayat-native-release.apk
 
-          ls -lh release-apks/
-
-      - name: Compress APK files
-        run: |
-          cd release-apks
-          zip -j ayat-native-apks.zip *.apk
-
-      - name: Upload Release APK Artifact
+      - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
-          name: ayat-native-apk
-          path: release-apks/
+          name: ayat-native-apks
+          path: release-apks/*.apk
           retention-days: 30
